@@ -126,7 +126,7 @@
                     </div>
                     <div style="display: flex; justify-content: space-between; align-items: center;">
                         <div style="font-size: 10px; color: #666;">※上のリストの行を選択すると切り替わります</div>
-                        <button class="clear-url-btn" onclick="clearUrls()">全URLをクリア</button>
+                        <button id="clearUrlBtn" class="clear-url-btn" onclick="clearUrls()">全URLをクリア</button>
                     </div>
                 </div>
             </div>
@@ -260,15 +260,25 @@ function saveStorageToLocal() {
     localStorage.setItem('sim_storage', JSON.stringify(storage));
 }
 
-// すべてのURLをワンタッチで一括クリアする関数
+// 選択中カテゴリのURLを一括クリアする関数
 function clearUrls() {
-    // 全URLデータを空にする
-    storage = { 'textBox1': {}, 'textBox8': {}, 'textBox11': {} };
+    if (!currentTargetId) {
+        alert('先に消去したい項目（名簿・死因・イベント）のいずれかを選択してください。');
+        return;
+    }
+
+    const categoryName = {"textBox1":"名簿", "textBox8":"死因", "textBox11":"イベント"}[currentTargetId];
+    if (!confirm(`「${categoryName}」に登録されているすべてのURLを消去しますか？\n（この操作は元に戻せません）`)) {
+        return;
+    }
+
+    // 選択中のカテゴリのURLデータのみを空にする
+    storage[currentTargetId] = {};
     // 画面の入力欄を空にする
     document.getElementById('urlNormal').value = '';
     document.getElementById('urlKill').value = '';
     document.getElementById('urlDeath').value = '';
-    // ローカルストレージに空の状態を保存して上書きする
+    // ローカルストレージに保存して上書きする
     saveStorageToLocal();
 }
 
@@ -300,6 +310,7 @@ function updateActiveLine(el) {
     
     const categoryName = {"textBox1":"名簿", "textBox8":"死因", "textBox11":"イベント"}[el.id];
     document.getElementById('activeInfo').innerText = `選択: ${categoryName} [${currentLineNum + 1}行目]`;
+    document.getElementById('clearUrlBtn').innerText = `${categoryName}のURLを全消去`;
     
     const isMeibo = (el.id === 'textBox1');
     document.getElementById('killUrlArea').style.visibility = isMeibo ? 'visible' : 'hidden';
